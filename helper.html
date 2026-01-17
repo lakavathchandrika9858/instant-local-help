@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Helper Dashboard</title>
+
+<style>
+body { font-family: Arial; background:#eef; padding:20px; }
+select, button { padding:8px; margin-top:8px; }
+.card { background:#fff; padding:15px; margin-bottom:10px; border-radius:6px; }
+.sos { border:2px solid red; }
+.rating span { cursor:pointer; font-size:20px; }
+/* ✅ Mobile Fix for Helper Page */
+@media (max-width: 600px) {
+
+  body {
+    font-size: 16px;
+  }
+
+  .request-card, .request, .card {
+    width: 100%;
+    padding: 16px;
+    margin-bottom: 12px;
+    font-size: 16px;
+  }
+
+  h2, h3 {
+    font-size: 20px;
+  }
+
+  p, span, div {
+    font-size: 16px;
+  }
+
+  button {
+    font-size: 16px;
+    padding: 14px;
+  }
+}
+
+</style>
+</head>
+
+<body>
+
+<h2>👥 Helper Dashboard</h2>
+
+<select id="skill" onchange="loadRequests()">
+  <option value="">-- All Requests --</option>
+  <option>🚗 Vehicle Help</option>
+  <option>⚡ Electricity Issue</option>
+  <option>🏠 Plumbing Issue</option>
+  <option>💻 Tech Help (Laptop / Mobile / Internet)</option>
+  <option>🧓 Elderly Assistance (Walking / Medicine / Care)</option>
+  <option>📦 Urgent Errands (Documents / Shopping / Delivery)</option>
+</select>
+
+<button onclick="clearCompleted()">🧹 Clear Completed</button>
+
+<div id="list"></div>
+if (localStorage.getItem("role") !== "helper") {
+  window.location.href = "login.html";
+}
+
+<script>
+function loadRequests() {
+  let requests = JSON.parse(localStorage.getItem("requests")) || [];
+  let skill = document.getElementById("skill").value;
+  let container = document.getElementById("list");
+  container.innerHTML = "";
+
+  requests.forEach((req, index) => {
+    if (skill && req.problem !== skill) return;
+
+    let div = document.createElement("div");
+    div.className = "card" + (req.sos ? " sos" : "");
+
+    div.innerHTML = `
+      <strong>${req.problem}</strong><br>
+      Name: ${req.name}<br>
+      Urgency: ${req.urgency}<br>
+      Time: ${req.time}<br>
+      Description: ${req.description}<br>
+      Status: <b>${req.status}</b><br>
+
+      ${
+        req.status === "Pending"
+        ? `<button onclick="accept(${index})">Accept</button>`
+        : req.status === "Accepted"
+        ? `<button onclick="complete(${index})">Mark Completed</button>`
+        : req.rating === null
+        ? ratingHTML(index)
+        : `⭐ Rating: ${req.rating}/5`
+      }
+    `;
+    container.appendChild(div);
+  });
+}
+
+function accept(i) {
+  let requests = JSON.parse(localStorage.getItem("requests"));
+  requests[i].status = "Accepted";
+  localStorage.setItem("requests", JSON.stringify(requests));
+  loadRequests();
+}
+
+function complete(i) {
+  let requests = JSON.parse(localStorage.getItem("requests"));
+  requests[i].status = "Completed";
+  localStorage.setItem("requests", JSON.stringify(requests));
+  loadRequests();
+}
+
+function rate(i, stars) {
+  let requests = JSON.parse(localStorage.getItem("requests"));
+  requests[i].rating = stars;
+  localStorage.setItem("requests", JSON.stringify(requests));
+  loadRequests();
+}
+
+function ratingHTML(i) {
+  return `
+    <div class="rating">
+      Rate Helper:
+      <span onclick="rate(${i},1)">⭐</span>
+      <span onclick="rate(${i},2)">⭐</span>
+      <span onclick="rate(${i},3)">⭐</span>
+      <span onclick="rate(${i},4)">⭐</span>
+      <span onclick="rate(${i},5)">⭐</span>
+    </div>
+  `;
+}
+
+function clearCompleted() {
+  let requests = JSON.parse(localStorage.getItem("requests")) || [];
+  requests = requests.filter(r => r.status !== "Completed");
+  localStorage.setItem("requests", JSON.stringify(requests));
+  loadRequests();
+}
+
+loadRequests();
+setInterval(loadRequests, 3000); // auto refresh every 3 seconds
+
+</script>
+
+</body>
+</html>
