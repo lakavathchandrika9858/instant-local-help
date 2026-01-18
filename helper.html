@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Helper Dashboard</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #eef;
+  padding: 20px;
+}
+
+select, button {
+  padding: 10px;
+  margin-top: 10px;
+  font-size: 16px;
+}
+
+.card {
+  background: #fff;
+  padding: 15px;
+  margin-bottom: 12px;
+  border-radius: 6px;
+}
+
+.sos {
+  border: 2px solid red;
+}
+
+.rating span {
+  cursor: pointer;
+  font-size: 22px;
+}
+
+/* Mobile Fix */
+@media (max-width: 600px) {
+  body { font-size: 16px; }
+  .card { width: 100%; }
+  button { padding: 14px; }
+}
+</style>
+</head>
+
+<body>
+
+<h2>👥 Helper Dashboard</h2>
+
+<select id="skill">
+  <option value="">-- All Requests --</option>
+  <option>🚗 Vehicle Help</option>
+  <option>⚡ Electricity Issue</option>
+  <option>🏠 Plumbing Issue</option>
+  <option>💻 Tech Help</option>
+  <option>🧓 Elderly Assistance</option>
+  <option>📦 Urgent Errands</option>
+</select>
+
+<div id="list"></div>
+
+<!-- Firebase Scripts -->
+<script type="module">
+import { db } from "./firebase.js";
+import {
+  collection,
+  query,
+  orderBy,
+  onSnapshot,
+  updateDoc,
+  doc
+} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+/* Role protection */
+if (localStorage.getItem("role") !== "helper") {
+  window.location.href = "login.html";
+}
+
+const list = document.getElementById("list");
+const skillFilter = document.getElementById("skill");
+
+/* LIVE LISTENER */
+const q = query(collection(db, "requests"), orderBy("createdAt", "desc"));
+
+onSnapshot(q, (snapshot) => {
+  render(snapshot.docs);
+});
+
+skillFilter.addEventListener("change", () => {
+  // listener auto updates, just re-render
+});
+
+function render(docs) {
+  list.innerHTML = "";
+
+  docs.forEach((docSnap) => {
+    const d = docSnap.data();
+    const id = docSnap.id;
+
+    if (skillFilter.value && d.problem !== skillFilter.value) return;
+
+    const div = document.createElement("div");
+    div.className = "card" + (d.sos ? " sos" : "");
+
+    div.innerHTML = `
+      <strong>${d.problem}</strong><br>
+      Name: ${d.name}<br>
+      Urgency: ${d.urgency}<br>
+      Description: ${d.description}<br>
+      Status: <b>${d.status}</b><br><br>
+
+      ${
+        d.status === "Pending"
+          ? `<button onclick="acceptRequest('${id}')">Accept</button>`
+          : d.status === "Accepted"
+          ? `<button onclick="completeRequest('${id}')">Mark Completed</button>`
+          : d.rating
+          ? `⭐ Rating: ${d.rating}/5`
+          : ratingHTML(id)
+      }
+    `;
+
+    list.appendChild(div);
+  });
+}
+
+/* ACTIONS */
+window.acceptRequest = async (id) => {
+  await updateDoc(doc(db, "requests", id), { status: "Accepted" });
+};
+
+window.completeRequest = async (id) => {
+  await updateDoc(doc(db, "requests", id), { status: "Completed" });
+};
+
+window.rate = async (id, stars) => {
+  await updateDoc(doc(db, "requests", id), { rating: stars });
+};
+
+function ratingHTML(id) {
+  return `
+    <div class="rating">
+      Rate:
+      <span onclick="rate('${id}',1)">⭐</span>
+      <span onclick="rate('${id}',2)">⭐</span>
+      <span onclick="rate('${id}',3)">⭐</span>
+      <span onclick="rate('${id}',4)">⭐</span>
+      <span onclick="rate('${id}',5)">⭐</span>
+    </div>
+  `;
+}
+</script>
+
+</body>
+</html>

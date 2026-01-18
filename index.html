@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Instant Local Help</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background-color: #f4f6f8;
+  padding: 15px;
+}
+
+.container {
+  max-width: 100%;
+  background: white;
+  padding: 15px;
+  border-radius: 10px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+
+h2 {
+  text-align: center;
+  font-size: 22px;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 12px;
+  margin-top: 6px;
+  margin-bottom: 14px;
+  font-size: 16px;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 10px;
+  font-size: 16px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.sos {
+  background-color: red;
+  color: white;
+  font-weight: bold;
+}
+
+@media (max-width: 600px) {
+  h2 {
+    font-size: 20px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>🆘 Request Instant Help</h2>
+
+  <input type="text" id="name" placeholder="Your name">
+
+  <select id="problem">
+    <option>🚗 Vehicle Help</option>
+    <option>⚡ Electricity Issue</option>
+    <option>🏠 Plumbing Issue</option>
+    <option>💻 Tech Help</option>
+    <option>🧓 Elderly Assistance</option>
+    <option>📦 Urgent Errands</option>
+  </select>
+
+  <select id="urgency">
+    <option>Low</option>
+    <option>Medium</option>
+    <option>High</option>
+  </select>
+
+  <textarea id="desc" placeholder="Explain the problem"></textarea>
+
+  <button onclick="submitRequest(false)">Submit Request</button>
+  <button class="sos" onclick="submitRequest(true)">🚨 SOS Emergency</button>
+</div>
+
+<!-- Firebase + Script -->
+<script type="module" src="firebase.js"></script>
+<script type="module" src="script.js"></script>
+
+</body>
+</html>
